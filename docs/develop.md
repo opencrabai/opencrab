@@ -3,6 +3,8 @@
 > **最后更新**: 2026年
 > **适用对象**: AI 开发者、核心贡献者
 > **核心定位**: Self-Evolving AI Agent Runtime (自我进化运行时)
+
+> 📚 **所有项目相关说明、架构图、指南和规范均保存在 `docs/` 目录**，开发过程中任何变更需同步更新本文档以保持一致。
 ---
 ## 目录
 - [一、项目概述](#一项目概述)
@@ -247,7 +249,7 @@ reqwest = "0.11"
 ```json
 {
   "dependencies": {
-    "next": "14.x",
+    "next": "16.x",
     "react": "^18",
     "@tauri-apps/api": "^1.5.0",
     "zustand": "^4.5.0",
@@ -290,7 +292,7 @@ reqwest = "0.11"
 ---
 ## 十三、给 AI 的开发指令
 如果你是 AI 开发助手，请严格按照以下步骤初始化项目：
-### 步骤 1: 创建项目结构
+> 📁 **目录说明**：所有开发相关文档请存放在 `docs/`，例如本文件、架构图、模块规范、测试指南等。### 步骤 1: 创建项目结构
 ```bash
 mkdir OpenCrab && cd OpenCrab
 mkdir -p apps/web packages/ui packages/eslint-config packages/typescript-config docs
@@ -307,15 +309,60 @@ pnpm add @tauri-apps/api zustand
 ```
 ### 步骤 3: 配置 Next.js 静态导出
 修改 `apps/web/next.config.mjs`，添加 `output: 'export'` 和 `images: { unoptimized: true }`。
-### 步骤 4: 初始化 Tauri (Rust)
+
+> ⚙️ 本地开发环境需要 `.env.local`（或类似）声明 API keys、模型配置等；样例可在 `docs/env.example` 中维护。### 步骤 4: 初始化 Tauri (Rust)
 在项目根目录 `OpenCrab/` 下执行：
 ```bash
 cargo tauri init
 # 配置时，Web UI 路径指向 apps/web/out
 ```
+
+> 💡 路径、环境变量及构建脚本可以定义于 monorepo 根的 `package.json` 中，例如：
+> ```json
+> "scripts": {
+>   "dev:web": "pnpm --filter apps/web dev",
+>   "build:web": "pnpm --filter apps/web build",
+>   "tauri:dev": "cd src-tauri && cargo tauri dev"
+> }
+> ```
 ### 步骤 5: 实现核心代码
 1.  在 `src-tauri/src/core`（如果后续添加 Rust 底座）实现 Wasm 加载器。
 2.  前端在 `apps/web/app/page.tsx` 使用 shadcn/ui 组件构建界面。
 3.  在 `packages/ui` 中编写可复用组件。
-4.  （可选）在 `src-node/src/evolver.ts` 实现右脑进化引擎逻辑。---
+4.  （可选）在 `src-node/src/evolver.ts` 实现右脑进化引擎逻辑。
+
+> 🔁 **同步开发与文档**：每次添加新功能或修改架构，先更新 `docs/develop.md`，然后再实现代码，保持文档和实现一致。
+
+## 十四、团队协作与开发规范
+本节归纳了一些日常开发流程和协作规范，确保项目代码与文档保持长期一致。
+
+### 14.1 环境与配置
+* 使用 `.env.example`（放在 `docs/`）记录必需环境变量。
+* 本地运行需 `pnpm install` 后执行 `pnpm dev:web`（或其它脚本）。
+* 安装全局依赖时优先使用工作区 `pnpm` 方案：`pnpm add -w <pkg>`。
+* 建议 Node.js >=18，Rust 使用 stable 版本。
+
+### 14.2 测试与质量控制
+* 前端使用 `vitest`（或类似）做单元/组件测试，测试代码放在对应包下。
+* E2E 可使用 `playwright`，脚本置于 `apps/web/e2e`。
+* ESLint/Prettier 规范由 `packages/eslint-config` 提供，git 提交前会自动执行格式化。
+* CI 配置（例如 GitHub Actions）运行 `pnpm lint && pnpm test`，并对 PR 强制检查。
+
+### 14.3 文档同步策略
+* 所有设计变更（架构、数据模型、API、模块规范）必须写入 `docs/`。
+* 新增文档文件请以功能/模块命名，并在目录顶部 `[TOC]` 更新。
+* 文档变更与代码应放在同一 PR 下，标题格式 `docs: <简要说明>`。
+
+### 14.4 版本与发布流程
+* 使用 `pnpm version` 在 workspace 根统一 bump 版本号。
+* 发布前更新 `CHANGELOG.md`（可借助 `conventional-changelog`）。
+* 对于 `packages/ui` 等独立包，可单独发布至 npm，遵循 workspace 检出逻辑。
+
+### 14.5 贡献指南
+* 提交 PR 前请先与负责人或 issue 讨论设计方案。
+* 使用 `git cz` 或符合规范的 commit message（`feat:`, `fix:`, `docs:` 等）。
+* 新人请先阅读 `docs/contributing.md`（新文件可添加）。
+
+---
+**文档结束**
 **文档结束**
