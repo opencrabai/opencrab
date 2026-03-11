@@ -1,0 +1,321 @@
+# OpenCrab 技术架构与开发规范文档
+> **文档版本**: v1.0
+> **最后更新**: 2026年
+> **适用对象**: AI 开发者、核心贡献者
+> **核心定位**: Self-Evolving AI Agent Runtime (自我进化运行时)
+---
+## 目录
+- [一、项目概述](#一项目概述)
+- [二、系统架构设计](#二系统架构设计)
+- [三、核心组件详解](#三核心组件详解)
+- [四、模块系统设计](#四模块系统设计)
+- [五、自我进化机制](#五自我进化机制)
+- [六、安全机制](#六安全机制)
+- [七、数据架构](#七数据架构)
+- [八、前端架构](#八前端架构)
+- [九、项目目录结构](#九项目目录结构)
+- [十、开发路线图](#十开发路线图)
+- [十一、技术栈详解](#十一技术栈详解)
+- [十二、配置文件规范](#十二配置文件规范)
+- [十三、给 AI 的开发指令](#十三给-ai-的开发指令)
+---
+## 一、项目概述
+### 1.1 项目定位
+**OpenCrab** 不仅仅是一个 AI 聊天客户端，它是一个运行在用户本地电脑上的、具备**自我进化**和**自我修复**能力的智能体运行平台。
+### 1.2 核心理念
+传统 AI 应用是“静态”的，功能在发布时已固定。OpenCrab 引入**“数字免疫系统”**：
+1.  **自我感知**：运行时捕获错误与异常。
+2.  **自我修复**：调用 LLM 分析错误，生成修复代码。
+3.  **自我进化**：编译并热加载新逻辑，无需重启应用。
+### 1.3 技术栈选型
+*   **核心底座**: Rust + Tauri (轻量、安全、原生性能)。
+*   **前端界面**: Next.js 16 (App Router) + shadcn/ui + Tailwind CSS + pnpm，位于 `apps/web` 子项目。
+*   **UI 组件**: 封装在 `packages/ui`，通过 pnpm workspace 共享。
+*   **包管理**: pnpm workspaces（monorepo）。
+*   **智能体核心**: WebAssembly (Wasm) —— 实现热更新与沙箱隔离。
+*   **进化引擎**: Node.js Sidecar (TypeScript) —— 负责复杂的 Prompt 工程与代码生成。
+---
+## 二、系统架构设计
+### 2.1 整体架构图
+OpenCrab 采用“双脑协同”与“三层分离”架构。
+```
+┌─────────────────────────────────────────────────────────────┐
+│                 用户界面层                        │
+│           Next.js 16 + shadcn/ui + Tailwind CSS            │
+│           构建产物：静态文件                 │
+└─────────────────────────┬───────────────────────────────────┘
+                          │ IPC (Webview -> Native)
+┌─────────────────────────▼───────────────────────────────────┐
+│                Rust 底座 - 操作系统内核                      │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
+│  │  模型网关    │  │  安全沙箱    │  │  Wasm 运行时  │      │
+│  └──────────────┘  └──────────────┘  └──────────────┘      │
+│  职责：资源调度、权限控制、模块生命周期管理                  │
+└─────────────────────────┬───────────────────────────────────┘
+                          │ Sidecar (IPC / Stdio)
+┌─────────────────────────▼───────────────────────────────────┐
+│             智能体核心 - 动态逻辑层 & 进化引擎                │
+│  ┌──────────────────┐       ┌──────────────────┐           │
+│  │  Wasm Agents     │       │  Node.js Sidecar │           │
+│  │  (执行体/左脑)    │       │  (思考者/右脑)    │           │
+│  └──────────────────┘       └──────────────────┘           │
+└─────────────────────────────────────────────────────────────┘
+```
+### 2.2 双脑协同机制
+*   **左脑 (Rust + Wasm)**：
+    *   **角色**：进化执行体。
+    *   **职责**：负责高性能的本地操作（文件、进程）、承载被进化出来的能力（Wasm 插件）。
+    *   **特性**：稳定、安全、原生性能。
+*   **右脑**：
+    *   **角色**：进化引擎与连接器。
+    *   **职责**：负责复杂的 Prompt 工程、调用 LLM 生成修复代码、编译 Wasm 模块。
+    *   **特性**：灵活、生态丰富、迭代快。
+---
+## 三、核心组件详解
+### 3.1 模型网关系统
+统一的大模型接入层，支持云端与本地模型切换。
+```rust
+// src-tauri/src/gateway/provider.rs
+use async_trait::async_trait;
+#[async_trait]
+pub trait ModelProvider: Send + Sync {
+    async fn generate(&self, prompt: String) -> Result<String, GatewayError>;
+    // 支持流式输出
+    async fn generate_stream(&self, prompt: String) -> Result<tokio::sync::mpsc::Receiver<String>, GatewayError>;
+}
+pub struct ModelGateway {
+    providers: HashMap<String, Box<dyn ModelProvider>>,
+    active_provider: String,
+}
+```
+### 3.2 Wasm 运行时系统
+负责模块的加载、实例化与热重载。
+```rust
+// src-tauri/src/core/module_loader.rs
+pub struct ModuleLoader {
+    store: wasmer::Store,
+    loaded_modules: HashMap<String, ModuleInstance>,
+}
+impl ModuleLoader {
+    /// 热重载模块
+    pub fn reload_module(&mut self, wasm_path: &Path) -> Result<(), Error> {
+        // 1. 备份旧状态
+        // 2. 加载新 Wasm 文件
+        // 3. 原子替换实例
+        // 4. 恢复状态
+        Ok(())
+    }
+}
+```
+---
+## 四、模块系统设计
+### 4.1 模块结构规范
+模块存放在 `data/modules/` 目录下。
+**module.json 规范**：
+```json
+{
+  "name": "file-agent",
+  "version": "0.1.0",
+  "permissions": ["fs.read", "fs.write"],
+  "entrypoint": "module.wasm"
+}
+```
+### 4.2 模块生命周期
+1.  **Created**: 放入 `modules/` 目录。
+2.  **Loaded**: Rust 底座加载 `.wasm`。
+3.  **Initialized**: 调用 Wasm 导出的 `init()` 函数。
+4.  **Running**: 执行任务。
+5.  **Evolved**: 被 AI 生成的新版本热替换。
+---
+## 五、自我进化机制
+### 5.1 数字免疫系统流程
+```
+1. 错误发生
+   └─> Wasm 模块执行 Panic
+   
+2. 错误捕获
+   └─> Rust 底座捕获错误堆栈，保存到 data/patches/error_logs
+   
+3. 右脑分析
+   └─> Node.js Sidecar 接收错误信息
+   └─> 构造反思 Prompt，调用 LLM 分析根因
+   
+4. 代码生成
+   └─> LLM 生成修复后的 Rust 代码
+   └─> Sidecar 调用 cargo 编译 -> new_module.wasm
+   
+5. 热加载
+   └─> Rust 底座扫描安全风险
+   └─> 原子替换内存中的模块实例
+```
+---
+## 六、安全机制
+采用**能力级安全控制**。
+| 权限 | 风险等级 | 需要用户确认 |
+|------|---------|-------------|
+| `fs.read` | 低 | 否 |
+| `fs.write` | 中 | 可选 |
+| `process.exec` | 高 | 是 |
+| `system.modify` | 极高 | 是 |
+**恢复模式**：当检测到连续启动失败时，自动禁用所有第三方/自生成模块，进入安全模式。
+---
+## 七、数据架构
+### 三层存储策略
+| 路径 | 引擎 | 内容 | 理由 |
+| :--- | :--- | :--- | :--- |
+| `data/system.db` | **redb** | 系统元数据、配置 | 纯 Rust，ACID，极快 |
+| `data/memory.db` | **LanceDB** | 向量记忆、知识库 | 支持向量搜索，本地存储 |
+| `data/business.db`| **SQLite** | 任务记录、日志 | 结构化强的事务数据 |
+---
+## 八、前端架构
+### 8.1 技术栈
+*   **框架**: Next.js 16 (App Router)
+*   **UI 库**: shadcn/ui (基于 Radix UI + Tailwind CSS)
+*   **状态管理**: Zustand
+*   **包管理**: pnpm
+*   **构建目标**: 静态导出，适配 Tauri
+### 8.2 关键配置
+Next.js 必须配置为静态导出模式，以便 Tauri 加载本地 HTML 文件。
+```javascript
+// apps/web/next.config.mjs
+const nextConfig = {
+  output: 'export', // 关键：启用静态导出
+  images: { unoptimized: true }, // 静态导出需禁置图片优化
+  trailingSlash: true,
+}
+```
+---
+## 九、项目目录结构
+```
+/
+├── apps/
+│   └── web/                # Next.js 16 前端子项目
+│       ├── app/            # App Router 目录
+│       ├── components/     # 业务组件
+│       ├── hooks/          # 自定义 hooks
+│       ├── lib/            # 工具库
+│       ├── package.json
+│       ├── next.config.mjs
+│       └── tsconfig.json
+├── packages/               # 共享包
+│   ├── eslint-config/      # ESLint 配置集合
+│   ├── typescript-config/  # tsconfig 模板
+│   └── ui/                 # shadcn/ui 组件库
+├── docs/                   # 文档
+│   └── develop.md
+├── package.json            # workspace 根依赖
+├── pnpm-workspace.yaml     # pnpm 工作区配置
+├── turbo.json              # turborepo 配置
+├── tsconfig.json           # 根 tsconfig
+└── README.md
+```
+
+> **提示**: 如果后续加入 Rust/Tauri 底座，会在根目录新增 `src-tauri/`，并通过 pnpm script 触发构建。
+---
+## 十、开发路线图
+### Phase 1: 骨架搭建 (Week 1-3)
+- [x] 初始化 Tauri 项目。
+- [x] 初始化 Next.js + shadcn/ui 项目。
+- [x] 配置 Next.js 静态导出并与 Tauri 集成。
+- [x] 实现基础 IPC 通信。
+### Phase 2: 核心功能 (Week 4-8)
+- [ ] 实现 Wasm 加载器。
+- [ ] 实现模型网关。
+- [ ] 实现权限系统。
+- [ ] 实现 CLI 工具。
+### Phase 3: 进化闭环 (Week 9-12)
+- [ ] 实现错误捕获。
+- [ ] 实现代码生成引擎。
+- [ ] 实现热重载。
+### Phase 4: 发布 (Week 13-16)
+- [ ] UI 完善。
+- [ ] 多平台打包。
+- [ ] 文档完善。
+---
+## 十一、技术栈详解
+### 11.1 Rust 核心依赖
+```toml
+[dependencies]
+tauri = { version = "1.5", features = ["shell-sidecar", "fs-all"] }
+tokio = { version = "1.0", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+wasmer = "4.2" # Wasm 运行时
+redb = "2.0"   # 嵌入式 KV 数据库
+reqwest = "0.11"
+```
+### 11.2 前端依赖
+```json
+{
+  "dependencies": {
+    "next": "14.x",
+    "react": "^18",
+    "@tauri-apps/api": "^1.5.0",
+    "zustand": "^4.5.0",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
+    "tailwind-merge": "^2.2.0",
+    "lucide-react": "^0.312.0"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "tailwindcss": "^3.4.0",
+    "pnpm": "^8.0.0"
+  }
+}
+```
+---
+## 十二、配置文件规范
+### 12.1 Tauri 配置 (`src-tauri/tauri.conf.json`)
+> *此文件仅在项目添加 Rust/Tauri 底座时存在。*
+指向 Next.js 的构建入口和输出目录。
+```json
+{
+  "build": {
+    "beforeBuildCommand": "pnpm build",
+    "beforeDevCommand": "pnpm dev",
+    "devPath": "http://localhost:3000",
+    "distDir": "../apps/web/out" 
+  },
+  "tauri": {
+    "bundle": {
+      "identifier": "com.opencrab.app"
+    },
+    "allowlist": {
+      "fs": { "all": true, "scope": ["$HOME/**"] },
+      "shell": { "all": true, "sidecar": true }
+    }
+  }
+}
+```
+---
+## 十三、给 AI 的开发指令
+如果你是 AI 开发助手，请严格按照以下步骤初始化项目：
+### 步骤 1: 创建项目结构
+```bash
+mkdir OpenCrab && cd OpenCrab
+mkdir -p apps/web packages/ui packages/eslint-config packages/typescript-config docs
+```
+### 步骤 2: 初始化前端 (Next.js + shadcn/ui)
+```bash
+cd apps/web
+# 初始化 Next.js (指定 pnpm)
+pnpm create next-app@latest . --typescript --tailwind --app --src-dir=false --import-alias="@/*"
+# 安装 shadcn/ui
+pnpm dlx shadcn-ui@latest init
+# 安装 Tauri API
+pnpm add @tauri-apps/api zustand
+```
+### 步骤 3: 配置 Next.js 静态导出
+修改 `apps/web/next.config.mjs`，添加 `output: 'export'` 和 `images: { unoptimized: true }`。
+### 步骤 4: 初始化 Tauri (Rust)
+在项目根目录 `OpenCrab/` 下执行：
+```bash
+cargo tauri init
+# 配置时，Web UI 路径指向 apps/web/out
+```
+### 步骤 5: 实现核心代码
+1.  在 `src-tauri/src/core`（如果后续添加 Rust 底座）实现 Wasm 加载器。
+2.  前端在 `apps/web/app/page.tsx` 使用 shadcn/ui 组件构建界面。
+3.  在 `packages/ui` 中编写可复用组件。
+4.  （可选）在 `src-node/src/evolver.ts` 实现右脑进化引擎逻辑。---
+**文档结束**
