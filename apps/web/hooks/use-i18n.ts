@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback } from 'react';
 import { useStore } from '@/lib/store';
 import { 
   Language, 
@@ -10,16 +10,12 @@ import {
 } from '@/lib/i18n';
 
 export function useI18n() {
-  const { language, setLanguage } = useStore();
-  const [currentLang, setCurrentLang] = useState<Language>(language as Language);
-
-  useEffect(() => {
-    setCurrentLang(language as Language);
-  }, [language]);
+  const language = useStore((state) => state.language);
+  const setLanguageFromStore = useStore((state) => state.setLanguage);
 
   const t = useCallback(
     (key: string, params?: Record<string, string | number>): string => {
-      let text = getTranslation(currentLang, key);
+      let text = getTranslation(language, key);
       
       if (params) {
         Object.entries(params).forEach(([k, v]) => {
@@ -29,35 +25,34 @@ export function useI18n() {
       
       return text;
     },
-    [currentLang]
+    [language]
   );
 
-  const changeLanguage = useCallback(
+  const setLanguage = useCallback(
     (lang: Language) => {
-      setLanguage(lang);
-      setCurrentLang(lang);
+      setLanguageFromStore(lang);
       
       if (typeof window !== 'undefined') {
         document.documentElement.lang = lang;
         localStorage.setItem('opencrab-language', lang);
       }
     },
-    [setLanguage]
+    [setLanguageFromStore]
   );
 
   const getCurrentLocale = useCallback(() => {
-    return SUPPORTED_LANGUAGES.find((l: { code: string }) => l.code === currentLang);
-  }, [currentLang]);
+    return SUPPORTED_LANGUAGES.find((l: { code: string }) => l.code === language);
+  }, [language]);
 
   const getSupportedLanguages = useCallback(() => SUPPORTED_LANGUAGES, []);
 
   return {
     t,
-    language: currentLang,
-    setLanguage: changeLanguage,
+    language,
+    setLanguage,
     getCurrentLocale,
     getSupportedLanguages,
-    translations: translations[currentLang],
+    translations: translations[language],
   };
 }
 

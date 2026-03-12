@@ -29,6 +29,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.chat': 'Chat',
     'nav.updates': 'Updates',
     'nav.settings': 'Settings',
+    'nav.evolution': 'Evolution',
+    'nav.knowledge': 'Knowledge',
     
     'home.welcome': 'Welcome to OpenCrab',
     'home.description': 'A self-evolving AI agent runtime that can detect errors, analyze problems, and automatically fix itself.',
@@ -186,6 +188,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.chat': '聊天',
     'nav.updates': '更新',
     'nav.settings': '设置',
+    'nav.evolution': '进化',
+    'nav.knowledge': '知识',
     
     'home.welcome': '欢迎使用 OpenCrab',
     'home.description': '一个具备自我进化能力的 AI 智能体运行平台，可以检测错误、分析问题并自动修复。',
@@ -343,6 +347,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.chat': 'チャット',
     'nav.updates': '更新',
     'nav.settings': '設定',
+    'nav.evolution': '進化',
+    'nav.knowledge': 'ナレッジ',
     
     'home.welcome': 'OpenCrabへようこそ',
     'home.description': 'エラーを検出し、問題を分析し、自動的に修正する自己進化型AIエージェントランタイムです。',
@@ -391,6 +397,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.chat': '채팅',
     'nav.updates': '업데이트',
     'nav.settings': '설정',
+    'nav.evolution': '진화',
+    'nav.knowledge': '지식',
     
     'home.welcome': 'OpenCrab에 오신 것을 환영합니다',
     'home.description': '오류를 감지하고, 문제를 분석하며, 자동으로 수정하는 자가 진화 AI 에이전트 런타임입니다.',

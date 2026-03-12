@@ -121,8 +121,8 @@ Return a JSON response with this exact structure:
       if (!jsonMatch) throw new Error("No JSON found in response");
 
       return JSON.parse(jsonMatch[0]) as AnalysisResult;
-    } catch (error) {
-      console.error("Error analyzing:", error);
+    } catch (err) {
+      console.error("Error analyzing:", err);
       return this.fallbackAnalysis(error);
     }
   }
@@ -213,8 +213,8 @@ Return ONLY a JSON object with this structure:
 
       const result = JSON.parse(jsonMatch[0]) as CodeGenerationResult;
       return result;
-    } catch (error) {
-      console.error("Error generating code:", error);
+    } catch (err) {
+      console.error("Error generating code:", err);
       return this.fallbackCodeGeneration(error, analysis);
     }
   }

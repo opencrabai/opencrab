@@ -3,11 +3,13 @@
 import { useState } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Settings, Moon, Sun, Globe, Bell, Shield, Database } from "lucide-react"
+import { useI18n } from "@/hooks/use-i18n"
+import { SUPPORTED_LANGUAGES, Language } from "@/lib/i18n"
 
 export default function SettingsPage() {
+  const { t, language, setLanguage } = useI18n()
   const [settings, setSettings] = useState({
     theme: "light",
-    language: "en",
     notifications: true,
     autoHealing: true,
     logLevel: "info",
@@ -21,7 +23,7 @@ export default function SettingsPage() {
     }))
   }
 
-  const handleChange = (key: keyof typeof settings, value: string) => {
+  const handleChange = (key: keyof typeof settings, value: string | boolean) => {
     setSettings((prev) => ({
       ...prev,
       [key]: value,
@@ -37,8 +39,8 @@ export default function SettingsPage() {
               <Settings className="h-6 w-6 text-gray-600" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Settings</h1>
-              <p className="text-sm text-gray-500">Configure application preferences</p>
+              <h1 className="text-xl font-bold text-gray-900">{t('settings.title')}</h1>
+              <p className="text-sm text-gray-500">{t('settings.general')}</p>
             </div>
           </div>
         </div>
@@ -46,10 +48,10 @@ export default function SettingsPage() {
 
       <main className="max-w-4xl mx-auto px-6 py-8">
         <div className="space-y-6">
-          <SettingsSection title="Appearance" icon={<Sun className="h-5 w-5" />}>
+          <SettingsSection title={t('settings.theme')} icon={<Sun className="h-5 w-5" />}>
             <SettingsRow
-              label="Theme"
-              description="Choose your preferred color scheme"
+              label={t('settings.theme')}
+              description={t('settings.general')}
             >
               <div className="flex gap-2">
                 <Button
@@ -58,7 +60,7 @@ export default function SettingsPage() {
                   onClick={() => handleChange("theme", "light")}
                 >
                   <Sun className="h-4 w-4 mr-1" />
-                  Light
+                  {t('settings.themeLight')}
                 </Button>
                 <Button
                   variant={settings.theme === "dark" ? "default" : "outline"}
@@ -66,31 +68,33 @@ export default function SettingsPage() {
                   onClick={() => handleChange("theme", "dark")}
                 >
                   <Moon className="h-4 w-4 mr-1" />
-                  Dark
+                  {t('settings.themeDark')}
                 </Button>
               </div>
             </SettingsRow>
 
             <SettingsRow
-              label="Language"
-              description="Select display language"
+              label={t('settings.language')}
+              description={t('settings.general')}
             >
               <select
-                value={settings.language}
-                onChange={(e) => handleChange("language", e.target.value)}
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as Language)}
                 className="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="en">English</option>
-                <option value="zh">中文</option>
-                <option value="ja">日本語</option>
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.nativeName} ({lang.name})
+                  </option>
+                ))}
               </select>
             </SettingsRow>
           </SettingsSection>
 
-          <SettingsSection title="Notifications" icon={<Bell className="h-5 w-5" />}>
+          <SettingsSection title={t('common.filter')} icon={<Bell className="h-5 w-5" />}>
             <SettingsRow
-              label="Enable Notifications"
-              description="Receive alerts for important events"
+              label={t('common.filter')}
+              description={t('settings.general')}
             >
               <ToggleSwitch
                 checked={settings.notifications as boolean}
@@ -99,10 +103,10 @@ export default function SettingsPage() {
             </SettingsRow>
           </SettingsSection>
 
-          <SettingsSection title="Security" icon={<Shield className="h-5 w-5" />}>
+          <SettingsSection title={t('settings.security')} icon={<Shield className="h-5 w-5" />}>
             <SettingsRow
               label="Auto-Healing"
-              description="Automatically fix module errors when detected"
+              description={t('settings.general')}
             >
               <ToggleSwitch
                 checked={settings.autoHealing as boolean}
@@ -111,13 +115,13 @@ export default function SettingsPage() {
             </SettingsRow>
           </SettingsSection>
 
-          <SettingsSection title="Logging" icon={<Database className="h-5 w-5" />}>
+          <SettingsSection title={t('settings.logging')} icon={<Database className="h-5 w-5" />}>
             <SettingsRow
               label="Log Level"
-              description="Minimum severity level to log"
+              description={t('settings.general')}
             >
               <select
-                value={settings.logLevel}
+                value={settings.logLevel as string}
                 onChange={(e) => handleChange("logLevel", e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
@@ -130,11 +134,11 @@ export default function SettingsPage() {
 
             <SettingsRow
               label="Max Log Size"
-              description="Maximum number of log entries to keep"
+              description={t('settings.general')}
             >
               <input
                 type="number"
-                value={settings.maxLogSize}
+                value={settings.maxLogSize as string}
                 onChange={(e) => handleChange("maxLogSize", e.target.value)}
                 className="w-24 px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
@@ -142,7 +146,7 @@ export default function SettingsPage() {
           </SettingsSection>
 
           <div className="pt-4 border-t">
-            <Button>Save Changes</Button>
+            <Button>{t('settings.save')}</Button>
           </div>
         </div>
       </main>

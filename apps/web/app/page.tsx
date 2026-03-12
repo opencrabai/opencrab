@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -19,8 +18,11 @@ import {
   FileCode,
   Activity,
 } from "lucide-react"
+import { useI18n } from "@/hooks/use-i18n"
 
 export default function Home() {
+  const { t } = useI18n()
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-10">
@@ -30,8 +32,8 @@ export default function Home() {
               <Package className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">OpenCrab</h1>
-              <p className="text-xs text-gray-500">Self-evolving AI runtime</p>
+              <h1 className="text-xl font-bold text-gray-900">{t('app.title')}</h1>
+              <p className="text-xs text-gray-500">{t('app.subtitle')}</p>
             </div>
           </div>
           <nav className="flex items-center gap-4">
@@ -53,11 +55,10 @@ export default function Home() {
       <main className="max-w-6xl mx-auto px-6 py-12">
         <section className="text-center mb-16">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
-            Build Self-Healing AI Agents
+            {t('home.welcome')}
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            OpenCrab is a self-evolving AI agent runtime that can detect errors,
-            analyze problems, and automatically fix itself.
+            {t('home.description')}
           </p>
         </section>
 
@@ -69,7 +70,7 @@ export default function Home() {
           />
           <FeatureCard
             icon={<Shield className="h-6 w-6 text-green-600" />}
-            title="Capability Security"
+            title={t('settings.security')}
             description="Fine-grained permission control with 4 risk levels and confirmation dialogs for critical operations."
           />
           <FeatureCard
@@ -85,71 +86,64 @@ export default function Home() {
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             <QuickStartCard
-              title="Module Management"
+              title={t('nav.modules')}
               description="Load and manage Wasm modules"
               href="/modules"
               icon={<Package className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Permissions"
+              title={t('nav.permissions')}
               description="Configure security settings"
               href="/permissions"
               icon={<Shield className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Chat Interface"
+              title={t('nav.chat')}
               description="Interact with AI agents"
               href="/chat"
               icon={<MessageSquare className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Error Analytics"
+              title={t('nav.analytics')}
               description="Analyze error patterns"
               href="/analytics"
               icon={<BarChart3 className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Module Market"
+              title={t('nav.market')}
               description="Discover community modules"
               href="/market"
               icon={<Store className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Performance"
+              title={t('nav.benchmark')}
               description="Benchmark module performance"
               href="/benchmark"
               icon={<Gauge className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Debugger"
+              title={t('nav.debug')}
               description="Debug Wasm modules"
               href="/debug"
               icon={<Bug className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Logs"
+              title={t('nav.logs')}
               description="View system logs"
               href="/logs"
               icon={<FileText className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Monitor"
-              description="System monitoring"
-              href="/monitor"
+              title={t('nav.updates')}
+              description="Software updates"
+              href="/updates"
               icon={<Activity className="h-5 w-5" />}
             />
             <QuickStartCard
-              title="Settings"
+              title={t('nav.settings')}
               description="Application settings"
               href="/settings"
               icon={<FileCode className="h-5 w-5" />}
-            />
-            <QuickStartCard
-              title="Documentation"
-              description="Learn more about OpenCrab"
-              href="https://github.com/opencrab/opencrab"
-              icon={<Book className="h-5 w-5" />}
-              external
             />
           </div>
         </section>
