@@ -1,0 +1,43 @@
+[package]
+name = "opencrab-tauri"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "opencrab-tauri"
+path = "src/main.rs"
+
+[dependencies]
+# Core runtime libraries
+tauri = { version = "1.5", features = ["api-all", "updater", "system-tray"] }
+tokio = { version = "1.0", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+wasmer = "4.2" # Wasm runtime
+redb = "2.0"   # embedded KV database
+reqwest = { version = "0.11", features = ["stream"] }
+
+# utilities
+anyhow = "1.0"
+async-trait = "0.1"
+log = "0.4"
+env_logger = "0.10"
+wat = "1.0"
+serde_json = "1.0"
+sha2 = "0.10"
+regex = "1.10"
+uuid = { version = "1.0", features = ["v4"] }
+notify = "6.1"
+chrono = "0.4"
+toml = "0.8"
+num_cpus = "1.16"
+sys-info = "0.9"
+futures = "0.3"
+
+[dev-dependencies]
+tempfile = "3.0"
+
+[build-dependencies]
+tauri-build = "1.5"

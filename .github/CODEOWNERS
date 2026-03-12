@@ -1,0 +1,29 @@
+# These owners will be the default owners for everything in the repo.
+*       @opencrab/core-team
+
+# Rust core
+/src-tauri/ @opencrab/rust-team
+/src-tauri/src/core/ @opencrab/rust-team
+/src-tauri/src/gateway/ @opencrab/rust-team
+/src-tauri/src/security/ @opencrab/rust-team
+
+# Frontend
+/apps/web/ @opencrab/frontend-team
+/packages/ui/ @opencrab/frontend-team
+
+# Sidecar
+/src-node/ @opencrab/sidecar-team
+
+# Documentation
+/docs/ @opencrab/docs-team
+/README.md @opencrab/docs-team
+/CHANGELOG.md @opencrab/docs-team
+
+# Build and CI
+/.github/ @opencrab/devops-team
+/scripts/ @opencrab/devops-team
+
+# Configuration
+/package.json @opencrab/core-team
+/Cargo.toml @opencrab/rust-team
+/tsconfig.json @opencrab/frontend-team

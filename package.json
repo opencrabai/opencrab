@@ -7,7 +7,10 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "dev:web": "pnpm --filter apps/web dev",
+    "build:web": "pnpm --filter apps/web build",
+    "tauri:dev": "cd src-tauri && cargo tauri dev"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",

@@ -215,24 +215,55 @@ const nextConfig = {
 > **提示**: 如果后续加入 Rust/Tauri 底座，会在根目录新增 `src-tauri/`，并通过 pnpm script 触发构建。
 ---
 ## 十、开发路线图
-### Phase 1: 骨架搭建 (Week 1-3)
+### Phase 1: 骨架搭建 (Week 1-3) ✅ 已完成
 - [x] 初始化 Tauri 项目。
 - [x] 初始化 Next.js + shadcn/ui 项目。
 - [x] 配置 Next.js 静态导出并与 Tauri 集成。
 - [x] 实现基础 IPC 通信。
-### Phase 2: 核心功能 (Week 4-8)
-- [ ] 实现 Wasm 加载器。
-- [ ] 实现模型网关。
-- [ ] 实现权限系统。
-- [ ] 实现 CLI 工具。
-### Phase 3: 进化闭环 (Week 9-12)
-- [ ] 实现错误捕获。
-- [ ] 实现代码生成引擎。
-- [ ] 实现热重载。
-### Phase 4: 发布 (Week 13-16)
-- [ ] UI 完善。
-- [ ] 多平台打包。
-- [ ] 文档完善。
+### Phase 2: 核心功能 (Week 4-8) ✅ 已完成
+- [x] 实现 Wasm 加载器 (`core/module_loader.rs`)
+- [x] 实现模型网关 (`gateway/provider.rs`)
+- [x] 实现权限系统 (`security/mod.rs`)
+- [x] 实现错误日志系统 (`core/error_logger.rs`)
+- [x] 创建 CLI 助手 (`cli.rs`)
+- [x] 前端模块管理界面
+- [x] 前端权限控制界面
+- [x] 集成 Tauri IPC commands
+- [x] 实现 Node.js Sidecar LLM 集成
+- [x] 模块版本管理
+- [x] 错误分析与统计
+- [x] 模块市场
+- [x] 代码编辑器
+- [x] 模块调试器
+- [x] 性能基准测试
+### Phase 3: 进化闭环 (Week 9-12) ✅ 已完成
+- [x] 错误捕获与日志记录
+- [x] Sidecar 进程管理
+- [x] 完整的错误捕获与 Sidecar 调用链路
+- [x] LLM 代码生成逻辑 (WAT/Wasm 生成)
+- [x] Wasm 编译并热重载完整流程
+- [x] 演示完整的自我修复流程
+- [x] EvolutionEngine 进化引擎
+- [x] 自我修复演示页面
+- [x] 向量记忆系统 (VectorMemory)
+- [x] 知识库管理
+### Phase 4: 发布 (Week 13-16) ✅ 已完成
+- [x] UI 完善与集成
+- [x] 多平台打包 (macOS/Linux/Windows)
+- [x] 文档完善及示例代码
+- [x] 自动更新机制
+- [x] 系统托盘
+- [x] 本地 LLM 支持 (Ollama/LM Studio)
+- [x] 多语言国际化 (en/zh-CN/ja/ko)
+### Phase 5: 增强功能 (未来规划)
+- [ ] 云端模型支持 (OpenAI/Anthropic/Google)
+- [ ] 插件系统扩展
+- [ ] 团队协作功能
+- [ ] 远程部署支持
+- [ ] 移动端适配
+- [ ] 性能优化与内存管理
+- [ ] 安全审计日志
+- [ ] 自动化测试覆盖
 ---
 ## 十一、技术栈详解
 ### 11.1 Rust 核心依赖

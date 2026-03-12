@@ -1,0 +1,47 @@
+# Code Owners
+
+This file defines the code owners for the OpenCrab project.
+
+## Default Owners
+
+* @opencrab/core-team
+
+## Rust Core (`src-tauri/`)
+
+`src-tauri/` @opencrab/rust-maintainers
+`src-tauri/src/core/` @opencrab/wasm-experts
+`src-tauri/src/gateway/` @opencrab/ai-experts
+`src-tauri/src/security/` @opencrab/security-experts
+
+## Frontend (`apps/web/`)
+
+`apps/web/` @opencrab/frontend-maintainers
+`apps/web/app/` @opencrab/nextjs-experts
+`apps/web/components/` @opencrab/ui-experts
+
+## Node.js Sidecar (`src-node/`)
+
+`src-node/` @opencrab/nodejs-maintainers
+`src-node/src/evolver.ts` @opencrab/ai-experts
+
+## Documentation (`docs/`)
+
+`docs/` @opencrab/docs-maintainers
+
+## Build & CI/CD
+
+`.github/workflows/` @opencrab/devops-experts
+`scripts/` @opencrab/devops-experts
+
+## Configuration Files
+
+`package.json` @opencrab/core-team
+`Cargo.toml` @opencrab/rust-maintainers
+`tsconfig.json` @opencrab/frontend-maintainers
+`.env.example` @opencrab/core-team
+
+## Security
+
+For security-related issues, please contact:
+- Security Team: security@opencrab.dev
+- PGP Key: https://opencrab.dev/security/pgp-key.asc

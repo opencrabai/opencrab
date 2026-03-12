@@ -1,0 +1,14 @@
+pub mod module_loader;
+pub mod error_logger;
+pub mod version_manager;
+pub mod error_analyzer;
+pub mod hot_reload;
+pub mod performance;
+pub mod config;
+pub mod dependency;
+pub mod benchmark;
+pub mod updater;
+pub mod tray;
+pub mod evolution;
+pub mod memory;
+pub mod knowledge;
